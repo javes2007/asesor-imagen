@@ -63,7 +63,7 @@ def guardar(uid, col, doc):
 
 _lock = threading.Lock()
 def sincronizar():
-    """Cuando Firebase responde: pasa usuarios y datos de MySQL a Firebase y los borra de MySQL."""
+    """Cuando Firebase responde: sincroniza la cola local pendiente con Firestore."""
     if not fb_ok() or not _lock.acquire(False): return 0
     n = 0
     try:
@@ -182,7 +182,7 @@ def exportar_datos():
                 datos["cuenta"] = {"uid": u.uid, "correo": u.email, "nombre": u.display_name, "creado": u.user_metadata.creation_timestamp}
             except Exception:
                 datos["cuenta"] = {"uid": uid}
-    return jsonify(datos=datos, retencion={"cola_local_dias": 90, "registros_anonimos_dias": 365})
+    return jsonify(datos=datos, retencion={"cola_local_dias": 90, "registros_operativos_dias": 365})
 
 def borrar_ref(ref):
     for col in ref.collections():
