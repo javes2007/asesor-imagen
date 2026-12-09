@@ -45,7 +45,7 @@ async function authLocal(ruta, body) {
   ss.set('tokL', d.token); ss.set('usrL', JSON.stringify(d)); setUser(usuarioLocal(d));
 }
 function setUser(u) {
-  user = u; $('#btnEntrar').hidden = !!u; $('#btnPerfil').hidden = !u;
+  user = u; $('#btnEntrar').hidden = !!u; $('#btnPerfil').hidden = !u; if ($('#btnSalirMenu')) $('#btnSalirMenu').hidden = !u;
   if (u) { const p = perfil(); if (p.tema) tema(p.tema); $('#ciudad').value = p.ciudad || ''; ver('asesor'); } else ver('inicio');
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
