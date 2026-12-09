@@ -66,8 +66,10 @@ $('#formAuth').onsubmit = async e => {
     else await auth.signInWithEmailAndPassword(c, k);
     msg(m, '');
   } catch (err) {
-    if (!caido(err)) return msg(m, errores[err.code] || 'No se pudo completar. Intenta de nuevo.');
-    try { await authLocal(reg ? 'registro' : 'login', { nombre: n, correo: c, clave: k }); msg(m, ''); } catch (e2) { msg(m, e2.message === 'Failed to fetch' ? 'No hay conexión con el servidor.' : e2.message); }
+    const credencialLocal = !reg && ['auth/invalid-credential', 'auth/user-not-found'].includes(err.code);
+    if (!caido(err) && !credencialLocal) return msg(m, errores[err.code] || 'No se pudo completar. Intenta de nuevo.');
+    try { await authLocal(reg ? 'registro' : 'login', { nombre: n, correo: c, clave: k }); msg(m, ''); }
+    catch (e2) { msg(m, e2.message === 'Failed to fetch' ? 'No hay conexión con el servidor.' : e2.message); }
   }
 };
 $('#btnOlvide').onclick = async () => {
