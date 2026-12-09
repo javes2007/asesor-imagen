@@ -23,5 +23,5 @@
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open()}if(e.key==='Escape'){document.querySelectorAll('details[open]').forEach(d=>d.open=false)}});
  document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.side-link').forEach(n=>n.classList.toggle('active',n.dataset.ir===b.dataset.ir));document.querySelectorAll('details[open]').forEach(d=>d.open=false)}));
  document.querySelectorAll('[data-ck]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.setItem('cookies','necessary')}catch{};$('#cookies').hidden=true;toast('Preferencias guardadas. Solo usamos almacenamiento necesario.')}));
- const logout=$('#btnSalir'),logoutMenu=$('#btnSalirMenu');if(logoutMenu&&logout){logoutMenu.hidden=false;logoutMenu.addEventListener('click',()=>logout.click())}
+ const logout=$('#btnSalir'),logoutMenu=$('#btnSalirMenu');if(logoutMenu&&logout){logoutMenu.hidden=true;logoutMenu.addEventListener('click',()=>logout.click())}
 })();
