@@ -51,13 +51,14 @@ function setUser(u) {
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   modo = t.dataset.modo; const reg = modo === 'registro';
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  $('#rowNombre').hidden = $('#rowAcepto').hidden = !reg;
+  $('#rowNombre').hidden = $('#rowAcepto').hidden = $('#rowAge').hidden = !reg;
   $('#btnAuth').textContent = reg ? 'Crear cuenta' : 'Iniciar sesión';
 });
 $('#formAuth').onsubmit = async e => {
   e.preventDefault();
   const m = $('#msgAuth'), c = $('#correo').value.trim(), k = $('#clave').value, n = $('#nombre').value.trim(), reg = modo === 'registro';
   if (!c || k.length < 8) return msg(m, 'Escribe tu correo y una contraseña de mínimo 8 caracteres.');
+  if (reg && !$('#age18').checked) return msg(m, 'Este servicio está disponible únicamente para personas de 18 años o más.');
   if (reg && !$('#acepto').checked) return msg(m, 'Debes aceptar la política de privacidad.');
   msg(m, 'Un momento…', true);
   try {
@@ -132,7 +133,7 @@ function pintar(d) {
   R.append(lista('Mejoramiento de imagen', d.mejoras), lista('Cortes de pelo que te favorecen', d.cortes));
   if (hombre && d.barba) R.append(el('h3', 'Barba'), el('p', d.barba));
   if (d.tipo_pelo) R.append(el('h3', 'Tu tipo de pelo'), el('p', `${d.tipo_pelo.tipo} · ${d.tipo_pelo.grosor}`), lista('Cuidado recomendado', d.tipo_pelo.cuidado));
-  R.append(el('h3', 'Para tu clima'), el('p', d.clima_consejo), el('p', 'Es una recomendación de estilo orientativa, no un diagnóstico.', 'msg ok'));
+  R.append(el('h3', 'Para tu clima'), el('p', d.clima_consejo), el('p', 'Es una recomendación de estilo orientativa, no un diagnóstico.', 'msg ok')); const atrib=el('a','Datos meteorológicos: Open-Meteo'); atrib.href='https://open-meteo.com/'; atrib.target='_blank'; atrib.rel='noopener'; R.append(atrib);
 }
 
 
