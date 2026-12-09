@@ -199,15 +199,15 @@ def eliminar_datos():
     uid = request.uid
     if fs and not uid.startswith("l"):
         try:
-            fauth.delete_user(uid)
-        except Exception as ex:
-            print("No se pudo eliminar la cuenta Firebase:", ex)
-            return err("No se pudo eliminar la cuenta de acceso. No se borraron los datos; inténtalo de nuevo.", 503)
-        try:
             borrar_ref(fs.collection("usuarios").document(uid))
         except Exception as ex:
             print("No se pudo completar el borrado de Firestore:", ex)
-            return err("La cuenta de acceso se eliminó, pero algunos datos requieren revisión del administrador.", 500)
+            return err("No se pudo eliminar toda la información. La cuenta sigue activa; inténtalo de nuevo.", 500)
+        try:
+            fauth.delete_user(uid)
+        except Exception as ex:
+            print("No se pudo eliminar la cuenta Firebase:", ex)
+            return err("Los datos de perfil se eliminaron, pero la cuenta de acceso sigue activa. Contacta al administrador.", 503)
     q("DELETE FROM pendientes WHERE uid=%s", (uid,), escribe=True)
     q("DELETE FROM usuarios_local WHERE uid=%s", (uid,), escribe=True)
     return jsonify(ok=True, mensaje="Cuenta y datos asociados eliminados.")
