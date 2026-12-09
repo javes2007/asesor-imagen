@@ -1,0 +1,12 @@
+flask
+flask-cors
+gunicorn
+pillow
+requests
+google-generativeai
+firebase-admin
+psycopg2-binary
+bcrypt
+pyotp
+qrcode
+python-dotenv
