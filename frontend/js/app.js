@@ -3,13 +3,17 @@ const C = window.APP_CONFIG, $ = s => document.querySelector(s);
 const st = k => ({ get: x => { try { return k.getItem(x); } catch { return null; } }, set: (x, v) => { try { k.setItem(x, v); } catch {} }, del: x => { try { k.removeItem(x); } catch {} } });
 const ls = st(localStorage), ss = st(sessionStorage);
 let auth = null, user = null, modo = 'login';
-try { firebase.initializeApp(C.firebase); auth = firebase.auth(); } catch {}
+try {
+  const f = C.firebase || {};
+  const valido = f.apiKey && f.projectId && f.appId && ![f.apiKey,f.projectId,f.appId].some(v => String(v).includes("..."));
+  if (valido && window.firebase) { firebase.initializeApp(f); auth = firebase.auth(); }
+} catch { auth = null; }
 fetch(C.api + '/api/salud').catch(() => {});            // despierta el servidor y lanza la sincronización
 
 // ---- tema y vistas
 function tema(t) { document.documentElement.dataset.tema = t; ls.set('tema', t); }
 tema(ls.get('tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'));
-$('#btnTema').onclick = () => tema(document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro');
+if ($('#btnTema')) $('#btnTema').onclick = () => tema(document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro');
 function ver(v) {
   if ((v === 'asesor' || v === 'perfil') && !user) v = 'auth';
   document.querySelectorAll('[data-vista]').forEach(e => e.hidden = e.dataset.vista !== v);
@@ -30,10 +34,10 @@ const errores = {
   'auth/invalid-credential': 'Correo o contraseña incorrectos.', 'auth/email-already-in-use': 'Ese correo ya tiene cuenta.',
   'auth/weak-password': 'Usa mínimo 8 caracteres.', 'auth/invalid-email': 'Revisa el correo.',
   'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos.', 'auth/popup-closed-by-user': 'Cerraste la ventana de acceso.',
-  'auth/account-exists-with-different-credential': 'Ese correo ya existe con otro método de acceso.'
+  'auth/account-exists-with-different-credential': 'Ese correo ya existe con otro método de acceso.', 'auth/api-key-not-valid': 'La configuración de Firebase no es válida. Se intentará el acceso alternativo.', 'auth/invalid-api-key': 'La configuración de Firebase no es válida. Se intentará el acceso alternativo.'
 };
 const msg = (el, t, ok) => { el.textContent = t; el.classList.toggle('ok', !!ok); };
-const caido = err => !auth || ['auth/network-request-failed', 'auth/internal-error', 'auth/timeout'].includes(err.code);
+const caido = err => !auth || ['auth/network-request-failed', 'auth/internal-error', 'auth/timeout', 'auth/api-key-not-valid', 'auth/invalid-api-key'].includes(err.code);
 const usuarioLocal = d => ({ uid: d.uid, email: d.correo, displayName: d.nombre, getIdToken: async () => ss.get('tokL') });
 async function authLocal(ruta, body) {
   const r = await fetch(C.api + '/api/local/' + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -88,7 +92,7 @@ $('#formPerfil').onsubmit = async e => {
   const p = { nombre: $('#pNombre').value.slice(0, 60), ciudad: $('#pCiudad').value.slice(0, 80), estilo: $('#pEstilo').value, tema: $('#pTema').value };
   ls.set('perfil_' + user.uid, JSON.stringify(p)); tema(p.tema); $('#ciudad').value = p.ciudad;
   try { await fetch(C.api + '/api/perfil', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await user.getIdToken() }, body: JSON.stringify(p) }); } catch {}
-  ver('asesor');
+  ver('asesor'); if (window.showToast) window.showToast('Tus preferencias se guardaron.');
 };
 
 // ---- asesor IA
@@ -99,6 +103,7 @@ $('#formAnalisis').onsubmit = async e => {
   if (!f || !['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) return msg(m, 'Sube una foto JPG, PNG o WebP.');
   if (f.size > 5 * 1024 * 1024) return msg(m, 'La foto pesa más de 5 MB.');
   if (!$('#genero').value) return msg(m, 'Elige si eres hombre o mujer.');
+  if (!$('#consentAI')?.checked) return msg(m, 'Confirma que autorizas el envío temporal de la foto a Google Gemini para generar tu asesoría.');
   const fd = new FormData();
   fd.append('foto', f); fd.append('genero', $('#genero').value); fd.append('ciudad', $('#ciudad').value.trim());
   fd.append('lugar', $('#lugar').value); fd.append('estilo', perfil().estilo || 'Casual'); fd.append('pelo', $('#pelo').checked ? 'si' : 'no');
@@ -106,7 +111,7 @@ $('#formAnalisis').onsubmit = async e => {
   try {
     const r = await fetch(C.api + '/api/analizar', { method: 'POST', body: fd, headers: { Authorization: 'Bearer ' + await user.getIdToken() } });
     const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Error');
-    msg(m, ''); pintar(d);
+    msg(m, ''); pintar(d); if (window.showToast) window.showToast('Tu asesoría está lista.');
   } catch (err) { msg(m, err.message === 'Failed to fetch' ? 'No se pudo conectar con el servidor de la IA.' : err.message); }
   $('#btnAn').disabled = false;
 };
@@ -129,6 +134,34 @@ function pintar(d) {
   if (d.tipo_pelo) R.append(el('h3', 'Tu tipo de pelo'), el('p', `${d.tipo_pelo.tipo} · ${d.tipo_pelo.grosor}`), lista('Cuidado recomendado', d.tipo_pelo.cuidado));
   R.append(el('h3', 'Para tu clima'), el('p', d.clima_consejo), el('p', 'Es una recomendación de estilo orientativa, no un diagnóstico.', 'msg ok'));
 }
+
+
+// ---- control de datos personales
+$('#btnExportar')?.addEventListener('click', async () => {
+  const b = $('#btnExportar'); b.disabled = true;
+  try {
+    const r = await fetch(C.api + '/api/datos', { headers: { Authorization: 'Bearer ' + await user.getIdToken() } });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error || 'No se pudo consultar la información.');
+    d.datos.perfil_guardado_en_este_dispositivo = perfil();
+    const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'mis-datos-esencia.json'; a.click(); URL.revokeObjectURL(url);
+    if (window.showToast) window.showToast('Preparamos una copia de tus datos.');
+  } catch (x) { if (window.showToast) window.showToast(x.message); else msg($('#msgSol'), x.message); }
+  b.disabled = false;
+});
+$('#btnBorrarDatos')?.addEventListener('click', async () => {
+  if (!confirm('¿Eliminar permanentemente tu cuenta y los datos asociados? Esta acción no se puede deshacer.')) return;
+  const b = $('#btnBorrarDatos'); b.disabled = true;
+  try {
+    const r = await fetch(C.api + '/api/datos', { method: 'DELETE', headers: { Authorization: 'Bearer ' + await user.getIdToken() } });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error || 'No se pudo completar la eliminación.');
+    ls.del('perfil_' + user.uid); ss.del('tokL'); ss.del('usrL');
+    if (auth) { try { await auth.signOut(); } catch {} }
+    setUser(null); if (window.showToast) window.showToast('Tu cuenta y los datos asociados fueron eliminados.');
+  } catch (x) { if (window.showToast) window.showToast(x.message); }
+  b.disabled = false;
+});
 
 // ---- solicitudes
 $('#formSol').onsubmit = async e => {
