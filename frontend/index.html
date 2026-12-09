@@ -13,53 +13,30 @@
 </head>
 <body>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
-<aside class="sidebar" aria-label="Navegación principal">
-  <button class="brand" data-ir="inicio" aria-label="Ir al inicio"><span class="brand-mark" >A</span><span>ASESOR DE IMAGEN<small>ESTILO CON INTELIGENCIA</small></span></button>
-  <p class="nav-caption">ESPACIO PERSONAL</p>
-  <nav class="side-nav">
-    <button class="side-link active" data-ir="inicio"><span>⌂</span> Inicio</button>
-    <button class="side-link" data-ir="asesor"><span>✳</span> Mi asesoría</button>
-    <button class="side-link" data-ir="perfil"><span>◉</span> Mi espacio</button>
-  </nav>
-  <div class="sidebar-bottom">
-    <div class="sidebar-note"><span class="live-dot"></span><span>Tu estilo, con intención.</span></div>
-    <a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos del servicio</a>
-  </div>
-</aside>
-<header class="top app-top">
-  <div class="top-context"><span class="eyebrow">ASESORÍA PERSONAL</span><strong id="pageTitle">Descubre tu esencia</strong></div>
-  <nav class="top-actions" aria-label="Acciones">
-    <button id="commandTrigger" class="command-trigger" aria-keyshortcuts="Control+K Meta+K"><kbd>⌘ K</kbd><span>Buscar o ir a…</span></button>
-    <details class="mega">
-      <summary>Explorar <span aria-hidden="true">⌄</span></summary>
-      <div class="mega-panel">
-        <a href="#como-funciona" data-ir="inicio"><b>Cómo funciona</b><small>Tu asesoría en tres pasos</small></a>
-        <a href="#beneficios" data-ir="inicio"><b>Qué descubrirás</b><small>Color, rostro y estilo</small></a>
-        <a href="privacidad.html"><b>Tu privacidad</b><small>Control de tus datos</small></a>
-      </div>
-    </details>
-    <details class="context-menu">
-      <summary aria-label="Abrir menú de opciones">•••</summary>
-      <div class="context-panel"><button data-ir="perfil">Mi espacio</button><a href="terminos.html">Términos del servicio</a><button id="btnSalirMenu" hidden>Cerrar sesión</button></div>
-    </details>
+
+<header class="top">
+  <button class="logo" data-ir="inicio" data-mov="logo">Asesor<span>de</span>Imagen</button>
+  <nav aria-label="Acciones">
     <div class="segmented" role="group" aria-label="Tema de la interfaz">
-      <button type="button" data-theme-value="claro" aria-pressed="true">Claro</button><button type="button" data-theme-value="oscuro" aria-pressed="false">Oscuro</button>
+      <button type="button" data-theme-value="claro" aria-pressed="true">Claro</button>
+      <button type="button" data-theme-value="oscuro" aria-pressed="false">Oscuro</button>
     </div>
     <button id="btnEntrar" class="btn" data-ir="auth" data-mov="entrar">Entrar</button>
     <button id="btnPerfil" class="btn suave" data-ir="perfil" data-mov="perfil" hidden>Mi perfil</button>
   </nav>
+  <span id="pageTitle" hidden>Asesor de Imagen</span>
 </header>
 
-<main id="contenido" class="app-main">
+<main id="contenido">
 <section data-vista="inicio" id="inicio">
   <div class="hero">
-    <span class="eyebrow hero-kicker">TECNOLOGÍA + CRITERIO ESTÉTICO</span><h1 data-mov="titulo">Tu estilo no necesita reglas. Necesita conocerte.</h1>
-    <p data-mov="texto">Una asesoría inteligente para descubrir los tonos que te iluminan, los cortes que armonizan contigo y las decisiones de estilo que hablan de ti.</p>
+    <h1 data-mov="titulo">Tu piel, tu rostro y tu clima ya saben qué te queda bien.</h1>
+    <p data-mov="texto">Sube una foto de cuerpo completo. La IA la analiza y te recomienda qué colores usar, qué cortes te favorecen y cómo mejorar tu imagen.</p>
     <div class="paleta-viva" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <button class="btn grande" data-ir="auth" data-mov="cta">Crear mi cuenta gratis</button>
   </div>
   <div class="como" id="como-funciona">
-    <div class="section-heading"><span class="eyebrow">SENCILLO, PERSONAL, TUYO</span><h2>Una nueva forma de mirarte.</h2><p>De una foto a recomendaciones accionables, sin complicaciones.</p></div>
+    <h2>Cómo funciona</h2>
     <ol class="pasos" id="beneficios">
       <li data-mov="paso1"><h3>Crea tu cuenta</h3><p>Con tu correo, o con Google o Facebook. Tarda un minuto.</p></li>
       <li data-mov="paso2"><h3>Sube tu foto</h3><p>De cuerpo completo, con buena luz y sin filtros. Dinos si eres hombre o mujer y de qué ciudad eres.</p></li>
