@@ -67,11 +67,7 @@ def sincronizar():
     if not fb_ok() or not _lock.acquire(False): return 0
     n = 0
     try:
-        for u in q("SELECT * FROM usuarios_local"):
-            try:
-                r = fauth.import_users([fauth.ImportUserRecord(uid=u["uid"], email=u["correo"], display_name=u["nombre"], password_hash=u["clave_hash"].encode())], hash_alg=fauth.UserImportHash.bcrypt())
-            except Exception: return n                                  # error temporal: se reintenta
-            q("DELETE FROM usuarios_local WHERE uid=%s", (u["uid"],), escribe=True); n += 1
+        # Las cuentas locales permanecen en PostgreSQL; no se migran ni eliminan al recuperar Firebase.
         for p in q("SELECT * FROM pendientes ORDER BY id LIMIT 200"):
             try: _a_firestore(p["uid"], p["coleccion"], json.loads(p["datos"]))
             except Exception: break
@@ -224,13 +220,12 @@ def solicitud():
     q("INSERT INTO notificaciones(tipo,texto) VALUES('solicitud',%s)", (f"Nueva solicitud de {tipo}",), escribe=True)
     return jsonify(ok=1)
 
-# ---------- cuentas de respaldo (solo si Firebase no responde) ----------
+# ---------- cuentas locales independientes (PostgreSQL) ----------
 def token_local(u): return {"token": "L." + ser.dumps({"uid": u["uid"]}, salt="local"), "uid": u["uid"], "correo": u["correo"], "nombre": u["nombre"]}
 
 @app.post("/api/local/registro")
 def l_registro():
     if limite("lr:" + ip(), 5, 600): return err("Demasiados intentos.", 429)
-    if fb_ok(): return err("El servicio principal está activo. Usa el registro normal.", 409)
     d = request.get_json(silent=True) or {}; c, k = txt(d.get("correo"), 120).lower(), str(d.get("clave") or "")
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", c) or not 8 <= len(k) <= 72: return err("Revisa el correo y usa una contraseña de 8 a 72 caracteres.", 422)
     if q("SELECT 1 FROM usuarios_local WHERE correo=%s", (c,), uno=True): return err("Ese correo ya tiene cuenta.", 409)
