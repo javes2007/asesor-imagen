@@ -1,3 +1,4 @@
+/* Distribución cromática objetivo: 50% base verde mineral, 30% superficies/contraste, 10% terracota de acento y 10% neutros de apoyo. */
 :root{--bg:var(--brand-50);--ink:var(--brand-700);--card:var(--surface);--mag:var(--brand-700);--tea:#789c88;--sol:#d48b68;--vio:var(--brand-500);--brand-50:#f2f4ee;--brand-500:#263f3b;--brand-700:#182b2a;--accent:#d48b68;--accent-soft:#f3e4da;--surface:#fffefa;--muted:#68746f;--line:#dce3dc;--shadow:0 18px 55px rgba(24,43,42,.08);--sidebar:252px}
 [data-tema=oscuro]{--bg:var(--brand-50);--ink:var(--brand-700);--card:var(--surface);--mag:var(--brand-700);--tea:#91b99c;--sol:#e3a17e;--vio:var(--brand-500);--brand-50:#172522;--brand-500:#a9c1b7;--brand-700:#dce9e2;--accent:#e3a17e;--accent-soft:#49352d;--surface:#202e2a;--muted:#b6c3bc;--line:#3b4d46;--shadow:0 18px 55px rgba(0,0,0,.2)}
 html{scroll-behavior:smooth;scroll-padding-top:100px}
