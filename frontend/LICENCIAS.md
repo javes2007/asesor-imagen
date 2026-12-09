@@ -1,4 +1,4 @@
-# Inventario de licencias y atribuciones — ESENCIA
+# Inventario de licencias y atribuciones — ASESOR DE IMAGEN
 
 Revisión realizada el 9 de diciembre de 2026 sobre los recursos declarados en el frontend y backend de la rama `main`.
 
