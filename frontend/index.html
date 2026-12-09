@@ -76,6 +76,7 @@
   </div>
   <form id="formAuth" novalidate>
     <label id="rowNombre" hidden>Nombre<input id="nombre" autocomplete="name" maxlength="80"></label>
+    <label class="check" id="rowAge" hidden><input type="checkbox" id="age18"> Confirmo que tengo 18 años o más.</label>
     <label>Usuario (tu correo)<input type="email" id="correo" autocomplete="email" required></label>
     <label>Contraseña
       <span class="campo"><input type="password" id="clave" autocomplete="current-password" minlength="8" required>
@@ -98,7 +99,7 @@
   <form id="formAnalisis">
     <label>Foto de cuerpo completo, sin filtro y con buena luz
       <input type="file" id="foto" accept="image/jpeg,image/png,image/webp" required></label>
-    <label class="check consent-ai"><input type="checkbox" id="consentAI" required> Entiendo que mi foto se enviará a Google Gemini para generar el análisis. He leído la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad y el tratamiento de IA</a>.</label>
+    <label class="check consent-ai"><input type="checkbox" id="consentAI" required> Tengo 18 años o más y entiendo que mi foto se enviará a Google Gemini para generar el análisis. He leído la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad y el tratamiento de IA</a>.</label>
     <p class="microcopy">Si usas la cuota gratuita de Gemini, Google puede utilizar el contenido enviado para mejorar sus servicios y permitir revisiones humanas. No subas imágenes sensibles o confidenciales.</p>
     <img id="preview" alt="Vista previa de tu foto" hidden>
     <label>Soy
