@@ -168,7 +168,7 @@ def exportar_datos():
     local = q("SELECT uid,nombre,correo,creado FROM usuarios_local WHERE uid=%s", (uid,), uno=True)
     pendientes = q("SELECT coleccion,datos,creado FROM pendientes WHERE uid=%s ORDER BY creado", (uid,))
     datos = {"cuenta_local": local, "pendientes": pendientes, "datos_firebase": None}
-    if fs and not uid.startswith("l"):
+    if fs:
         def leer_ref(ref):
             snap = ref.get()
             return {"datos": snap.to_dict() or {}, "subcolecciones": {
@@ -176,11 +176,12 @@ def exportar_datos():
                 for col in ref.collections()
             }}
         datos["datos_firebase"] = leer_ref(fs.collection("usuarios").document(uid))
-        try:
-            u = fauth.get_user(uid)
-            datos["cuenta"] = {"uid": u.uid, "correo": u.email, "nombre": u.display_name, "creado": u.user_metadata.creation_timestamp}
-        except Exception:
-            datos["cuenta"] = {"uid": uid}
+        if not uid.startswith("l"):
+            try:
+                u = fauth.get_user(uid)
+                datos["cuenta"] = {"uid": u.uid, "correo": u.email, "nombre": u.display_name, "creado": u.user_metadata.creation_timestamp}
+            except Exception:
+                datos["cuenta"] = {"uid": uid}
     return jsonify(datos=datos, retencion={"cola_local_dias": 90, "registros_anonimos_dias": 365})
 
 def borrar_ref(ref):
@@ -193,17 +194,18 @@ def borrar_ref(ref):
 @usuario
 def eliminar_datos():
     uid = request.uid
-    if fs and not uid.startswith("l"):
+    if fs:
         try:
             borrar_ref(fs.collection("usuarios").document(uid))
         except Exception as ex:
             print("No se pudo completar el borrado de Firestore:", ex)
             return err("No se pudo eliminar toda la información. La cuenta sigue activa; inténtalo de nuevo.", 500)
-        try:
-            fauth.delete_user(uid)
-        except Exception as ex:
-            print("No se pudo eliminar la cuenta Firebase:", ex)
-            return err("Los datos de perfil se eliminaron, pero la cuenta de acceso sigue activa. Contacta al administrador.", 503)
+        if not uid.startswith("l"):
+            try:
+                fauth.delete_user(uid)
+            except Exception as ex:
+                print("No se pudo eliminar la cuenta Firebase:", ex)
+                return err("Los datos de perfil se eliminaron, pero la cuenta de acceso sigue activa. Contacta al administrador.", 503)
     q("DELETE FROM pendientes WHERE uid=%s", (uid,), escribe=True)
     q("DELETE FROM usuarios_local WHERE uid=%s", (uid,), escribe=True)
     return jsonify(ok=True, mensaje="Cuenta y datos asociados eliminados.")
