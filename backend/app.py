@@ -79,11 +79,25 @@ def sincronizar():
     finally: _lock.release()
     return n
 
+_retencion_ultima = 0
+def limpiar_datos_vencidos():
+    global _retencion_ultima
+    if time.time() - _retencion_ultima < 86400: return
+    try:
+        q("DELETE FROM pendientes WHERE creado < NOW() - INTERVAL '90 days'", escribe=True)
+        q("DELETE FROM analisis WHERE creado < NOW() - INTERVAL '365 days'", escribe=True)
+        q("DELETE FROM solicitudes WHERE creado < NOW() - INTERVAL '365 days'", escribe=True)
+        q("DELETE FROM notificaciones WHERE creado < NOW() - INTERVAL '365 days'", escribe=True)
+        _retencion_ultima = time.time()
+        print("Retención aplicada: cola local 90 días; registros operativos 365 días.")
+    except Exception as ex: print("retención:", ex)
+
 def _bucle():
     while True:
         time.sleep(60)
         try: sincronizar()
         except Exception as ex: print("sync:", ex)
+        limpiar_datos_vencidos()
 threading.Thread(target=_bucle, daemon=True).start()
 
 # ---------- utilidades de seguridad ----------
@@ -150,6 +164,53 @@ def salud():
 def diseno():
     r = {x["clave"]: x["valor"] for x in q("SELECT * FROM ajustes WHERE clave IN ('layout','css')")}
     return jsonify(layout=json.loads(r.get("layout") or "{}"), css=r.get("css", ""))
+
+@app.get("/api/datos")
+@usuario
+def exportar_datos():
+    uid = request.uid
+    local = q("SELECT uid,nombre,correo,creado FROM usuarios_local WHERE uid=%s", (uid,), uno=True)
+    pendientes = q("SELECT coleccion,datos,creado FROM pendientes WHERE uid=%s ORDER BY creado", (uid,))
+    datos = {"cuenta_local": local, "pendientes": pendientes, "datos_firebase": None}
+    if fs and not uid.startswith("l"):
+        def leer_ref(ref):
+            snap = ref.get()
+            return {"datos": snap.to_dict() or {}, "subcolecciones": {
+                col.id: [leer_ref(doc.reference) for doc in col.stream()]
+                for col in ref.collections()
+            }}
+        datos["datos_firebase"] = leer_ref(fs.collection("usuarios").document(uid))
+        try:
+            u = fauth.get_user(uid)
+            datos["cuenta"] = {"uid": u.uid, "correo": u.email, "nombre": u.display_name, "creado": u.user_metadata.creation_timestamp}
+        except Exception:
+            datos["cuenta"] = {"uid": uid}
+    return jsonify(datos=datos, retencion={"cola_local_dias": 90, "registros_anonimos_dias": 365})
+
+def borrar_ref(ref):
+    for col in ref.collections():
+        for doc in col.stream():
+            borrar_ref(doc.reference)
+    ref.delete()
+
+@app.delete("/api/datos")
+@usuario
+def eliminar_datos():
+    uid = request.uid
+    if fs and not uid.startswith("l"):
+        try:
+            fauth.delete_user(uid)
+        except Exception as ex:
+            print("No se pudo eliminar la cuenta Firebase:", ex)
+            return err("No se pudo eliminar la cuenta de acceso. No se borraron los datos; inténtalo de nuevo.", 503)
+        try:
+            borrar_ref(fs.collection("usuarios").document(uid))
+        except Exception as ex:
+            print("No se pudo completar el borrado de Firestore:", ex)
+            return err("La cuenta de acceso se eliminó, pero algunos datos requieren revisión del administrador.", 500)
+    q("DELETE FROM pendientes WHERE uid=%s", (uid,), escribe=True)
+    q("DELETE FROM usuarios_local WHERE uid=%s", (uid,), escribe=True)
+    return jsonify(ok=True, mensaje="Cuenta y datos asociados eliminados.")
 
 @app.post("/api/solicitud")
 def solicitud():
