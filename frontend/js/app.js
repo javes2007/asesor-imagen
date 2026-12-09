@@ -83,7 +83,7 @@ const social = p => async () => {
   try { await auth.signInWithPopup(p); } catch (err) { msg($('#msgAuth'), caido(err) ? 'Google y Facebook no están disponibles ahora. Entra con tu correo.' : (errores[err.code] || 'No se pudo iniciar sesión.')); }
 };
 if (auth) { $('#btnGoogle').onclick = social(new firebase.auth.GoogleAuthProvider()); $('#btnFacebook').onclick = social(new firebase.auth.FacebookAuthProvider()); }
-else if ($('.sociales')) $('.sociales').hidden = true;
+else { if ($('.sociales')) $('.sociales').hidden = true; if ($('.sep')) $('.sep').hidden = true; }
 $('#btnSalir').onclick = () => { try { auth && auth.signOut(); } catch {} ss.del('tokL'); ss.del('usrL'); setUser(null); };
 if (ss.get('tokL')) { try { setUser(usuarioLocal(JSON.parse(ss.get('usrL')))); } catch {} }
 if (auth) auth.onAuthStateChanged(u => { if (u) setUser(u); else if (!ss.get('tokL')) setUser(null); });
