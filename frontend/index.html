@@ -3,38 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#E6007A">
-<title>Asesor de Imagen</title>
+<meta name="theme-color" content="#182B2A">
+<title>ESENCIA · Asesoría de imagen con IA</title>
+<meta name="description" content="Descubre los colores, cortes y estilos que armonizan contigo con una asesoría de imagen personalizada.">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="css/global.css">
+<link rel="stylesheet" href="css/experience.css">
 </head>
 <body>
-<header class="top">
-  <button class="logo" data-ir="inicio" data-mov="logo">Asesor<span>de</span>Imagen</button>
-  <nav>
-    <button id="btnTema" class="icono" data-mov="tema" aria-label="Cambiar modo claro u oscuro">◐</button>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<aside class="sidebar" aria-label="Navegación principal">
+  <button class="brand" data-ir="inicio" aria-label="Ir al inicio"><span class="brand-mark">E</span><span>ESENCIA<small>IMAGEN INTELIGENTE</small></span></button>
+  <p class="nav-caption">ESPACIO PERSONAL</p>
+  <nav class="side-nav">
+    <button class="side-link active" data-ir="inicio"><span>⌂</span> Inicio</button>
+    <button class="side-link" data-ir="asesor"><span>✳</span> Mi asesoría</button>
+    <button class="side-link" data-ir="perfil"><span>◉</span> Mi espacio</button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-note"><span class="live-dot"></span><span>Tu estilo, con intención.</span></div>
+    <a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos del servicio</a>
+  </div>
+</aside>
+<header class="top app-top">
+  <div class="top-context"><span class="eyebrow">ASESORÍA PERSONAL</span><strong id="pageTitle">Descubre tu esencia</strong></div>
+  <nav class="top-actions" aria-label="Acciones">
+    <button id="commandTrigger" class="command-trigger" aria-keyshortcuts="Control+K Meta+K"><kbd>⌘ K</kbd><span>Buscar o ir a…</span></button>
+    <details class="mega">
+      <summary>Explorar <span aria-hidden="true">⌄</span></summary>
+      <div class="mega-panel">
+        <a href="#como-funciona" data-ir="inicio"><b>Cómo funciona</b><small>Tu asesoría en tres pasos</small></a>
+        <a href="#beneficios" data-ir="inicio"><b>Qué descubrirás</b><small>Color, rostro y estilo</small></a>
+        <a href="privacidad.html"><b>Tu privacidad</b><small>Control de tus datos</small></a>
+      </div>
+    </details>
+    <details class="context-menu">
+      <summary aria-label="Abrir menú de opciones">•••</summary>
+      <div class="context-panel"><button data-ir="perfil">Mi espacio</button><a href="terminos.html">Términos del servicio</a><button id="btnSalirMenu" hidden>Cerrar sesión</button></div>
+    </details>
+    <div class="segmented" role="group" aria-label="Tema de la interfaz">
+      <button type="button" data-theme-value="claro" aria-pressed="true">Claro</button><button type="button" data-theme-value="oscuro" aria-pressed="false">Oscuro</button>
+    </div>
     <button id="btnEntrar" class="btn" data-ir="auth" data-mov="entrar">Entrar</button>
     <button id="btnPerfil" class="btn suave" data-ir="perfil" data-mov="perfil" hidden>Mi perfil</button>
   </nav>
 </header>
 
-<main>
-<section data-vista="inicio">
+<main id="contenido" class="app-main">
+<section data-vista="inicio" id="inicio">
   <div class="hero">
-    <h1 data-mov="titulo">Tu piel, tu rostro y tu clima ya saben qué te queda bien.</h1>
-    <p data-mov="texto">Sube una foto de cuerpo completo. La IA la analiza al instante y te dice qué colores usar, qué cortes te favorecen y cómo mejorar tu imagen.</p>
+    <span class="eyebrow hero-kicker">TECNOLOGÍA + CRITERIO ESTÉTICO</span><h1 data-mov="titulo">Tu estilo no necesita reglas. Necesita conocerte.</h1>
+    <p data-mov="texto">Una asesoría inteligente para descubrir los tonos que te iluminan, los cortes que armonizan contigo y las decisiones de estilo que hablan de ti.</p>
     <div class="paleta-viva" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <button class="btn grande" data-ir="auth" data-mov="cta">Crear mi cuenta gratis</button>
   </div>
-  <div class="como">
-    <h2>Cómo funciona</h2>
-    <ol class="pasos">
+  <div class="como" id="como-funciona">
+    <div class="section-heading"><span class="eyebrow">SENCILLO, PERSONAL, TUYO</span><h2>Una nueva forma de mirarte.</h2><p>De una foto a recomendaciones accionables, sin complicaciones.</p></div>
+    <ol class="pasos" id="beneficios">
       <li data-mov="paso1"><h3>Crea tu cuenta</h3><p>Con tu correo, o con Google o Facebook. Tarda un minuto.</p></li>
       <li data-mov="paso2"><h3>Sube tu foto</h3><p>De cuerpo completo, con buena luz y sin filtros. Dinos si eres hombre o mujer y de qué ciudad eres.</p></li>
       <li data-mov="paso3"><h3>Recibe tu asesoría</h3><p>Paleta de tu tono de piel, colores de ropa, escaneo facial, cortes de pelo y tipo de cabello, ajustados al clima de tu ciudad.</p></li>
     </ol>
-    <p class="nota">Tu foto se analiza y se descarta: no la guardamos. <a href="privacidad.html">Ver privacidad</a></p>
+    <p class="nota">Tu fotografía se procesa para generar la asesoría y no se almacena en el servidor. <a href="privacidad.html">Conoce cómo cuidamos tus datos</a>.</p>
   </div>
 </section>
 
@@ -91,6 +122,7 @@
       <select id="pTema"><option value="claro">Claro</option><option value="oscuro">Oscuro</option></select></label>
     <button class="btn">Guardar cambios</button>
     <button type="button" class="btn suave" id="btnSalir">Cerrar sesión</button>
+    <div class="data-tools"><h3>Control de tus datos</h3><p>Consulta una copia de la información asociada a tu cuenta o solicita su eliminación.</p><button type="button" class="btn suave" id="btnExportar">Descargar mis datos</button><button type="button" class="btn danger-outline" id="btnBorrarDatos">Eliminar mi cuenta y mis datos</button><p class="microcopy">La eliminación es permanente y cerrará tu sesión.</p></div>
   </form>
   <h3>Escríbenos</h3>
   <form id="formSol">
@@ -102,15 +134,26 @@
 </section>
 </main>
 
-<div id="cookies" class="cookies" hidden>
-  <p>Usamos cookies necesarias (sesión y tema). Las de estadísticas solo si las aceptas. <a href="privacidad.html">Más info</a></p>
-  <button class="btn suave" data-ck="min">Solo necesarias</button><button class="btn" data-ck="all">Aceptar todas</button>
+<div id="cookies" class="cookies" role="dialog" aria-label="Aviso de almacenamiento local" aria-live="polite" hidden>
+  <div><strong>Tu privacidad va primero.</strong><p>Usamos almacenamiento local únicamente para mantener tu sesión y recordar tus preferencias. No activamos publicidad ni analítica de terceros.</p><a href="privacidad.html">Leer política de privacidad</a></div>
+  <button class="btn" data-ck="min">Entendido</button>
 </div>
+<dialog id="commandDialog" class="command-dialog" aria-labelledby="commandTitle">
+  <div class="command-head"><h2 id="commandTitle">¿A dónde quieres ir?</h2><button type="button" id="closeCommand" class="icon-button" aria-label="Cerrar">×</button></div>
+  <label class="sr-only" for="commandInput">Buscar acción</label><input id="commandInput" type="search" placeholder="Escribe una acción…" autocomplete="off">
+  <div class="command-list" id="commandList">
+    <button data-command="inicio"><kbd>G I</kbd><span>Ir al inicio</span></button><button data-command="asesor"><kbd>G A</kbd><span>Abrir mi asesoría</span></button><button data-command="perfil"><kbd>G P</kbd><span>Abrir mi espacio</span></button>
+  </div>
+  <p class="command-hint">Usa ↑ ↓ para navegar · Enter para abrir · Esc para cerrar</p>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<footer class="site-footer"><span>ESENCIA · Asesoría de imagen con IA</span><nav><a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos del servicio</a><a href="#contenido">Volver arriba ↑</a></nav></footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/diseno.js"></script>
+<script src="js/experience.js"></script>
 </body>
 </html>
